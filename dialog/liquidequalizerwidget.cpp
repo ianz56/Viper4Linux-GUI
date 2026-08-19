@@ -158,20 +158,24 @@ void LiquidEqualizerWidget::keyReleaseEvent(QKeyEvent *event){
 }
 void LiquidEqualizerWidget::paintEvent(QPaintEvent* event){
     Q_UNUSED(event)
-    mWidth = this->width() + 1;
-    mHeight = this->height() + 1;
+    mWidth = this->width();
+    mHeight = this->height();
+
+    QPainter painter(this);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.setRenderHint(QPainter::TextAntialiasing, true);
 
     QPainterPath frequencyResponse;
-    double gain = pow(10,mLevels[0] / 20.0);
+    double gain = pow(10, mLevels[0] / 20.0);
 
     for (int i = 0; i < BANDS_NUM - 1; i++) {
-        double frequency = 15.625 * pow(2.0,i + 0.65);
+        double frequency = 15.625 * pow(2.0, i + 0.65);
         double diff = mLevels[i + 1] - mLevels[i];
-        biquads[i].refreshFilter(i,biquad::HIGH_SHELF, diff,frequency * 2,SAMPLING_RATE,1,true);
+        biquads[i].refreshFilter(i, biquad::HIGH_SHELF, diff, frequency * 2, SAMPLING_RATE, 1, true);
     }
 
-    for (int i = 0; i < 128; i++) {
-        double frequency = reverseProjectX(i / 127.0);
+    for (int i = 0; i < 256; i++) {
+        double frequency = reverseProjectX(i / 255.0);
         double omega = frequency / SAMPLING_RATE * M_PI * 2;
         complex<double> z0 = complex<double>(cos(omega), sin(omega));
 
@@ -194,62 +198,101 @@ void LiquidEqualizerWidget::paintEvent(QPaintEvent* event){
         else frequencyResponse.lineTo(x, y);
     }
 
-    QPainterPath frequencyResponseBackground;
-    frequencyResponseBackground.addPath(frequencyResponse);
-    frequencyResponseBackground.lineTo(mWidth,mHeight);
-    frequencyResponseBackground.lineTo(0.0f, mHeight);
-
-    QLinearGradient gradient(QPoint(width(),0),QPoint(width(),height()));
-    gradient.setColorAt(0.0,mAccentColor);
-    gradient.setColorAt(1.0,QColor(0,0,0,0));
-
+    // Draw grid lines
     if(mGridVisible){
-        mGridLines.begin(this);
-        mGridLines.setPen(QPen(palette().mid(),0.75,Qt::PenStyle::SolidLine,Qt::PenCapStyle::SquareCap));
-        mGridLines.setRenderHint(QPainter::RenderHint::Antialiasing,true);
+        QColor gridColor = palette().color(QPalette::WindowText);
+        gridColor.setAlpha(30);
+        painter.setPen(QPen(gridColor, 1.0, Qt::DashLine));
 
         float decibel = MIN_DB + 3.0f;
         while (decibel <= MAX_DB - 3) {
             float y = projectY(decibel) * mHeight;
-            mGridLines.drawLine(0.0f, y, mWidth, y);
+            if (abs(decibel) < 0.1f) {
+                // Emphasize 0 dB line
+                QColor zeroLineColor = palette().color(QPalette::WindowText);
+                zeroLineColor.setAlpha(60);
+                painter.setPen(QPen(zeroLineColor, 1.2, Qt::SolidLine));
+                painter.drawLine(0.0f, y, (float)mWidth, y);
+                painter.setPen(QPen(gridColor, 1.0, Qt::DashLine));
+            } else {
+                painter.drawLine(0.0f, y, (float)mWidth, y);
+            }
             decibel += 3;
         }
-        mGridLines.end();
     }
 
-    mFrequencyResponseBg.begin(this);
-    mFrequencyResponseBg.setBrush(gradient);
-    mFrequencyResponseBg.setRenderHint(QPainter::RenderHint::Antialiasing,true);
-    mFrequencyResponseBg.drawPath(frequencyResponseBackground);
-    mFrequencyResponseBg.end();
+    // Draw translucent gradient fill under the curve
+    QPainterPath frequencyResponseBackground;
+    frequencyResponseBackground.addPath(frequencyResponse);
+    frequencyResponseBackground.lineTo(mWidth, mHeight);
+    frequencyResponseBackground.lineTo(0.0f, mHeight);
 
-    mFrequencyResponseHighlight.begin(this);
-    mFrequencyResponseHighlight.setPen(QPen(QBrush(mAccentColor),3,Qt::PenStyle::SolidLine,Qt::PenCapStyle::SquareCap));
-    mFrequencyResponseHighlight.setRenderHint(QPainter::RenderHint::Antialiasing,true);
-    mFrequencyResponseHighlight.drawPath(frequencyResponse);
-    mFrequencyResponseHighlight.end();
+    QLinearGradient gradient(QPointF(0, 0), QPointF(0, mHeight));
+    QColor topGrad = mAccentColor;
+    topGrad.setAlpha(85);
+    QColor botGrad = mAccentColor;
+    botGrad.setAlpha(8);
+    gradient.setColorAt(0.0, topGrad);
+    gradient.setColorAt(1.0, botGrad);
+
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(gradient);
+    painter.drawPath(frequencyResponseBackground);
+
+    // Draw the curve line
+    painter.setPen(QPen(QBrush(mAccentColor), 2.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    painter.setBrush(Qt::NoBrush);
+    painter.drawPath(frequencyResponse);
+
+    // Draw band labels and knobs
+    QColor textColor = palette().color(QPalette::WindowText);
+    QFont font = painter.font();
+    font.setPointSize(9);
+    font.setWeight(QFont::DemiBold);
+    painter.setFont(font);
 
     for (int i = 0; i < BANDS_NUM; i++) {
-        double frequency = 15.625 * pow(2.0,i + 1.0);
+        double frequency = 15.625 * pow(2.0, i + 1.0);
         double x = projectX(frequency) * mWidth;
         double y = projectY(mLevels[i]) * mHeight;
-        QString frequencyText;
-        frequencyText.sprintf(frequency < 1000 ? "%.0f" : "%.0fk",frequency < 1000 ? frequency : frequency / 1000);
-        QString gainText;
-        gainText.sprintf("%.1f", mLevels[i]);
 
+        QString frequencyText;
+        if (frequency < 1000)
+            frequencyText = QString::asprintf("%.0f", frequency);
+        else
+            frequencyText = QString::asprintf("%.0fk", frequency / 1000.0);
+
+        QString gainText = QString::asprintf("%+.1f", mLevels[i]);
+
+        // Draw knob handles with modern halo
         if ((mManual && i == mSelectedBand && mHoldDown) || mAlwaysDrawHandles) {
-            mControlBarKnob.begin(this);
-            mControlBarKnob.setBrush(mAccentColor);
-            mControlBarKnob.setPen(mAccentColor.lighter(50));
-            mControlBarKnob.setRenderHint(QPainter::RenderHint::Antialiasing,true);
-            mControlBarKnob.drawEllipse(x, y, 18.0f, 18.0f);
-            mControlBarKnob.end();
+            bool isSelected = (mManual && i == mSelectedBand && mHoldDown);
+            float r = isSelected ? 8.5f : 6.5f;
+
+            if (isSelected) {
+                // Outer glow halo
+                QColor haloColor = mAccentColor;
+                haloColor.setAlpha(60);
+                painter.setPen(Qt::NoPen);
+                painter.setBrush(haloColor);
+                painter.drawEllipse(QPointF(x, y), r + 4.0f, r + 4.0f);
+            }
+
+            painter.setPen(QPen(palette().color(QPalette::Window), 2.0));
+            painter.setBrush(mAccentColor);
+            painter.drawEllipse(QPointF(x, y), r, r);
         }
-        mControlBarText.begin(this);
-        mControlBarText.drawText(x, /* Text size (11) -> */ 11 + 8, gainText);
-        mControlBarText.drawText(x, mHeight - 16.0f, frequencyText);
-        mControlBarText.end();
+
+        // Draw gain and frequency labels
+        painter.setPen(textColor);
+        QRectF gainRect(x - 30, 4, 60, 16);
+        painter.drawText(gainRect, Qt::AlignCenter, gainText);
+
+        QRectF freqRect(x - 30, mHeight - 20, 60, 16);
+        QColor subTextColor = textColor;
+        subTextColor.setAlpha(160);
+        painter.setPen(subTextColor);
+        painter.drawText(freqRect, Qt::AlignCenter, frequencyText);
     }
 }
 

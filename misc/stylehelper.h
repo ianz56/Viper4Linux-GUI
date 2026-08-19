@@ -16,6 +16,7 @@
 #define STYLEHELPER_H
 #include <QObject>
 #include <QColor>
+#include <QPalette>
 #include "misc/initializableqmap.h"
 #define CS_UNIT QString,ColorStyle
 
@@ -30,6 +31,11 @@ public:
     void loadIcons(bool white);
     int loadColor(int index,int rgb_index);
     void setPalette(const ColorStyle& s);
+    static bool isDark(const QPalette& pal) {
+        QColor bg = pal.color(QPalette::Window);
+        qreal lum = (0.299 * bg.red() + 0.587 * bg.green() + 0.114 * bg.blue()) / 255.0;
+        return (lum < 0.5);
+    }
 private:
     QObject* m_objhost;
 signals:
@@ -74,7 +80,7 @@ static QMap<CS_UNIT> TABLE(){
         << QPair<CS_UNIT>("darkgreen",ColorStyle(true,QColor(30,30,30),QColor(27,34,36),QColor(197,209,217),QColor(153, 199, 190)))
         << QPair<CS_UNIT>("green",ColorStyle(true,QColor(6,29,12),QColor(0,12,0),Qt::white,QColor(86,191,121)))
         << QPair<CS_UNIT>("stone",ColorStyle(true,QColor(27,36,40),QColor(34,45,50),Qt::white,QColor(165,206,255)));
-    return std::move(map);
+    return map;
 }
 }
 #endif // STYLEHELPER_H

@@ -63,6 +63,11 @@ void FlatTabWidget::addPage(QString title, QWidget* page, int index){
 
     ClickableLabel* lbl = new ClickableLabel();
     lbl->setText(title);
+    QFont f = lbl->font();
+    f.setPointSize(10);
+    f.setWeight(QFont::DemiBold);
+    lbl->setFont(f);
+
     if(pages.empty()){
         lbl->setColor(textcolor_active);
         currentSelection = 0;
@@ -114,9 +119,10 @@ void FlatTabWidget::paintEvent(QPaintEvent *event)
             return;
 
         auto button = pages[currentSelection].label;
-        auto rect = QRect(button->x(),0,button->width(),button->height());
+        auto rect = QRect(button->x() + 4, 1, qMax(button->width() - 8, 10), 3);
         lineMorph->stop();
         ui->SeparatorLine->setGeometry(rect);
+        ui->SeparatorLine->setStyleSheet(QString("background-color: %1; border-radius: 1px;").arg(getColor(ColorRole::Active).name()));
         enqueueSeparatorRepaint = false;
     }
     if(event->type() == QPaintEvent::PaletteChange)
@@ -132,6 +138,19 @@ void FlatTabWidget::showEvent(QShowEvent *event)
     QWidget::showEvent(event);
 }
 
+void FlatTabWidget::resizeEvent(QResizeEvent *event)
+{
+    if(!pages.empty() && currentSelection >= 0 && currentSelection < pages.size()){
+        ClickableLabel* button = pages[currentSelection].label;
+        if(button){
+            QRect rect = QRect(button->x() + 4, 1, qMax(button->width() - 8, 10), 3);
+            lineMorph->stop();
+            ui->SeparatorLine->setGeometry(rect);
+        }
+    }
+    QWidget::resizeEvent(event);
+}
+
 void FlatTabWidget::redrawTabBar(){
     for (auto page : pages)
         page.label->setColor(getColor(ColorRole::Inactive));
@@ -140,7 +159,6 @@ void FlatTabWidget::redrawTabBar(){
 }
 
 void FlatTabWidget::removePage(int id){
-    auto pal = palette();
     auto textcolor_disabled = getColor(ColorRole::Inactive);
 
     if(!pages.empty() && (id >= 0 && id < pages.size())){
@@ -162,7 +180,9 @@ void FlatTabWidget::setCurrentTab(int id){
     QColor textcolor_active = getColor(ColorRole::Active);
     QColor textcolor_disabled = getColor(ColorRole::Inactive);
     ClickableLabel* button = pages[id].label;
-    QRect rect = QRect(button->x(),0,button->width(),button->height());
+    QRect rect = QRect(button->x() + 4, 1, qMax(button->width() - 8, 10), 3);
+    ui->SeparatorLine->setStyleSheet(QString("background-color: %1; border-radius: 1px;").arg(textcolor_active.name()));
+
     if(id == currentSelection){
         pages[id].label->setColor(textcolor_active);
         lineMorph->stop();
@@ -171,7 +191,7 @@ void FlatTabWidget::setCurrentTab(int id){
         pages[id].fadeIn->stop();
         pages[id].fadeOut->stop();
         pages[id].fadeIn = new QPropertyAnimation(pages[id].label, "color");
-        pages[id].fadeIn->setDuration(300);
+        pages[id].fadeIn->setDuration(250);
         pages[id].fadeIn->setStartValue(textcolor_disabled);
         pages[id].fadeIn->setEndValue(textcolor_active);
 
@@ -179,7 +199,7 @@ void FlatTabWidget::setCurrentTab(int id){
             pages[currentSelection].fadeIn->stop();
             pages[currentSelection].fadeOut->stop();
             pages[currentSelection].fadeOut = new QPropertyAnimation(pages[currentSelection].label, "color");
-            pages[currentSelection].fadeOut->setDuration(300);
+            pages[currentSelection].fadeOut->setDuration(250);
             pages[currentSelection].fadeOut->setStartValue(textcolor_active);
             pages[currentSelection].fadeOut->setEndValue(textcolor_disabled);
             pages[currentSelection].fadeOut->start();
@@ -189,8 +209,8 @@ void FlatTabWidget::setCurrentTab(int id){
 
     lineMorph->stop();
     lineMorph = new QPropertyAnimation(ui->SeparatorLine, "geometry");
-    lineMorph->setDuration(300);
-    lineMorph->setEasingCurve(QEasingCurve::OutCirc);
+    lineMorph->setDuration(250);
+    lineMorph->setEasingCurve(QEasingCurve::OutCubic);
     lineMorph->setStartValue(ui->SeparatorLine->geometry());
     lineMorph->setEndValue(rect);
     lineMorph->start();
@@ -229,18 +249,20 @@ QStackedWidget* FlatTabWidget::getActiveStackedWidget(){
 QColor FlatTabWidget::getColor(FlatTabWidget::ColorRole role) const
 {
     auto pal = palette();
-    auto textcolor_active = pal.color(QPalette::ButtonText).darker(0);
-    auto textcolor_disabled_light = pal.color(QPalette::Disabled,QPalette::WindowText).darker(150);
-    auto textcolor_disabled_dark = pal.color(QPalette::Disabled,QPalette::WindowText).lighter(150);
-
-    Hsl hsl0 = Hsl::ofQColor(pal.color(QPalette::WindowText));
-    Hsl hsl1 = Hsl::ofQColor(pal.color(QPalette::Window));
-    bool isLightPalette = hsl0.l < hsl1.l;
-
-    if(role == ColorRole::Active)
-        return textcolor_active;
-    else
-        return isLightPalette ? textcolor_disabled_light : textcolor_disabled_dark;
+    if(role == ColorRole::Active) {
+        QColor highlight = pal.color(QPalette::Highlight);
+        if(highlight.isValid() && highlight != pal.color(QPalette::Window))
+            return highlight;
+        return pal.color(QPalette::WindowText);
+    } else {
+        QColor txt = pal.color(QPalette::WindowText);
+        QColor bg = pal.color(QPalette::Window);
+        return QColor(
+            (int)(0.65 * txt.red() + 0.35 * bg.red()),
+            (int)(0.65 * txt.green() + 0.35 * bg.green()),
+            (int)(0.65 * txt.blue() + 0.35 * bg.blue())
+        );
+    }
 }
 
 FlatTabItem FlatTabWidget::getItem(int id) const{

@@ -28,12 +28,16 @@ StyleHelper::StyleHelper(QWidget* host){
 void StyleHelper::SetStyle(){
     ViperWindow* m_host = qobject_cast<ViperWindow*>(m_objhost);
     AppConfigWrapper* m_appconf = m_host->getACWrapper();
+    QString themeName = m_appconf->getTheme();
+
+    if(!themeName.isEmpty() && themeName != "default" && themeName != "System Default"){
 #ifndef VIPER_PLUGINMODE
-    if(m_appconf->getTheme() == "Phantom")
-        SET_STYLE(PhantomStyle);
-    else
+        if(themeName == "Phantom")
+            SET_STYLE(PhantomStyle);
+        else
 #endif
-        SET_STYLE_S(m_appconf->getTheme());
+            SET_STYLE_S(themeName);
+    }
 
     QString color_palette = m_appconf->getColorpalette();
 
@@ -57,15 +61,24 @@ void StyleHelper::SetStyle(){
         loadIcons(currentColorStyle.useWhiteIcons);
     }
     else{
-        loadIcons(false);
-        SET_PALETTE(m_host->style()->standardPalette());
+        // System / Default Palette: preserve native system palette
+        QPalette currentPalette = QGuiApplication::palette();
+        SET_PALETTE(currentPalette);
+        SET_STYLESHEET(QString());
+
+        bool dark = isDark(currentPalette);
+        loadIcons(dark);
+
         QFile f(":/default.qss");
-        if (!f.exists())printf("Unable to set stylesheet, file not found\n");
-        else
+        if (f.exists() && f.open(QFile::ReadOnly | QFile::Text))
         {
-            f.open(QFile::ReadOnly | QFile::Text);
             QTextStream ts(&f);
-            SET_STYLESHEET(ts.readAll());
+            QString qss = ts.readAll();
+            if (dark) {
+                qss.replace(":/icons/arrow-down.svg", ":/icons/arrow-down-white.svg");
+                qss.replace(":/icons/arrow-up.svg", ":/icons/arrow-up-white.svg");
+            }
+            SET_STYLESHEET(qss);
         }
     }
 
@@ -74,34 +87,44 @@ void StyleHelper::SetStyle(){
 void StyleHelper::setPalette(const ColorStyle& s){
     ViperWindow* m_host = qobject_cast<ViperWindow*>(m_objhost);
 
-    QPalette *palette = new QPalette();
-    palette->setColor(QPalette::Window, s.background);
-    palette->setColor(QPalette::WindowText, s.foreground);
-    palette->setColor(QPalette::Base, s.base);
-    palette->setColor(QPalette::AlternateBase, s.background);
-    palette->setColor(QPalette::ToolTipBase, s.background);
-    palette->setColor(QPalette::ToolTipText, s.foreground);
-    palette->setColor(QPalette::Text, s.foreground);
-    palette->setColor(QPalette::Button, s.background);
-    palette->setColor(QPalette::ButtonText, s.foreground);
-    palette->setColor(QPalette::BrightText, Qt::red);
-    palette->setColor(QPalette::Link, QColor(42, 130, 218));
-    palette->setColor(QPalette::Highlight, s.selection);
-    palette->setColor(QPalette::HighlightedText, s.selectiontext);
-    SET_PALETTE(*palette);
-    SET_STYLESHEET(QString(R"(QFrame[frameShape="4"], QFrame[frameShape="5"]{
-                                color: gray;
-                                }
-                                *::disabled {
-                                color: %1;
-                                }
-                                QToolButton::disabled{
-                                color: %1;
+    QPalette palette;
+    palette.setColor(QPalette::Window, s.background);
+    palette.setColor(QPalette::WindowText, s.foreground);
+    palette.setColor(QPalette::Base, s.base);
+    palette.setColor(QPalette::AlternateBase, s.background);
+    palette.setColor(QPalette::ToolTipBase, s.background);
+    palette.setColor(QPalette::ToolTipText, s.foreground);
+    palette.setColor(QPalette::Text, s.foreground);
+    palette.setColor(QPalette::Button, s.background);
+    palette.setColor(QPalette::ButtonText, s.foreground);
+    palette.setColor(QPalette::BrightText, Qt::red);
+    palette.setColor(QPalette::Link, QColor(42, 130, 218));
+    palette.setColor(QPalette::Highlight, s.selection);
+    palette.setColor(QPalette::HighlightedText, s.selectiontext);
+    SET_PALETTE(palette);
 
-                                }
-                                QComboBox::disabled{
-                                color: %1;
-                                })").arg(s.disabled.name()));
+    QFile f(":/default.qss");
+    if (f.exists() && f.open(QFile::ReadOnly | QFile::Text))
+    {
+        QTextStream ts(&f);
+        QString qss = ts.readAll();
+        if (s.useWhiteIcons) {
+            qss.replace(":/icons/arrow-down.svg", ":/icons/arrow-down-white.svg");
+            qss.replace(":/icons/arrow-up.svg", ":/icons/arrow-up-white.svg");
+        }
+        qss.append(QString(R"(
+*::disabled {
+    color: %1;
+}
+QToolButton::disabled {
+    color: %1;
+}
+QComboBox::disabled {
+    color: %1;
+}
+)").arg(s.disabled.name()));
+        SET_STYLESHEET(qss);
+    }
 }
 void StyleHelper::loadIcons(bool white){
     ViperWindow* m_host = qobject_cast<ViperWindow*>(m_objhost);

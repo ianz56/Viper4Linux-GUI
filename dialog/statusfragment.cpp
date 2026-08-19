@@ -34,8 +34,9 @@ StatusDialog::StatusDialog(DBusProxy* dbus, QWidget *parent) :
     int samplerate = dbus->GetDriverStatus(DBusProxy::PARAM_GET_SAMPLINGRATE);
     ui->samplerate->setText(QString::number(samplerate));
 
+    connect(ui->buttonBox,&QDialogButtonBox::rejected,this,&QDialog::reject);
+    connect(ui->buttonBox,&QDialogButtonBox::accepted,this,&QDialog::accept);
     connect(ui->buttonBox,&QDialogButtonBox::rejected,this,&StatusDialog::closePressed);
-
 }
 
 StatusDialog::~StatusDialog()

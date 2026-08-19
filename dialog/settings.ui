@@ -6,38 +6,35 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>625</width>
-    <height>350</height>
+    <width>740</width>
+    <height>480</height>
    </rect>
   </property>
   <property name="minimumSize">
    <size>
-    <width>0</width>
-    <height>0</height>
-   </size>
-  </property>
-  <property name="maximumSize">
-   <size>
-    <width>625</width>
-    <height>350</height>
+    <width>660</width>
+    <height>420</height>
    </size>
   </property>
   <property name="windowTitle">
    <string>Settings</string>
   </property>
   <property name="sizeGripEnabled">
-   <bool>false</bool>
+   <bool>true</bool>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <layout class="QHBoxLayout" name="horizontalLayout_7" stretch="4,0">
+    <layout class="QHBoxLayout" name="horizontalLayout_7" stretch="0,1">
+     <property name="spacing">
+      <number>12</number>
+     </property>
      <property name="topMargin">
       <number>0</number>
      </property>
      <item>
       <layout class="QVBoxLayout" name="verticalLayout_18">
        <property name="topMargin">
-        <number>11</number>
+        <number>0</number>
        </property>
        <property name="rightMargin">
         <number>0</number>
@@ -48,6 +45,12 @@
           <size>
            <width>190</width>
            <height>0</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>210</width>
+           <height>16777215</height>
           </size>
          </property>
          <property name="verticalScrollBarPolicy">
@@ -228,12 +231,6 @@
          </item>
          <item>
           <widget class="QGroupBox" name="autofx">
-           <property name="minimumSize">
-            <size>
-             <width>0</width>
-             <height>59</height>
-            </size>
-           </property>
            <property name="title">
             <string>Apply automatically</string>
            </property>
@@ -246,32 +243,38 @@
            <property name="checked">
             <bool>false</bool>
            </property>
-           <widget class="QRadioButton" name="aa_release">
-            <property name="geometry">
-             <rect>
-              <x>90</x>
-              <y>30</y>
-              <width>131</width>
-              <height>23</height>
-             </rect>
+           <layout class="QHBoxLayout" name="horizontalLayout_autofx">
+            <property name="spacing">
+             <number>15</number>
             </property>
-            <property name="text">
-             <string>Mouse release</string>
-            </property>
-           </widget>
-           <widget class="QRadioButton" name="aa_instant">
-            <property name="geometry">
-             <rect>
-              <x>10</x>
-              <y>30</y>
-              <width>71</width>
-              <height>23</height>
-             </rect>
-            </property>
-            <property name="text">
-             <string>Instant</string>
-            </property>
-           </widget>
+            <item>
+             <widget class="QRadioButton" name="aa_instant">
+              <property name="text">
+               <string>Instant</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QRadioButton" name="aa_release">
+              <property name="text">
+               <string>Mouse release</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="horizontalSpacer_autofx">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
           </widget>
          </item>
          <item>

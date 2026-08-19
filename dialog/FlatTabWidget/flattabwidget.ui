@@ -79,7 +79,7 @@
           <x>0</x>
           <y>0</y>
           <width>100</width>
-          <height>1</height>
+          <height>3</height>
          </rect>
         </property>
         <property name="sizePolicy">
@@ -91,11 +91,11 @@
         <property name="maximumSize">
          <size>
           <width>16777215</width>
-          <height>1</height>
+          <height>3</height>
          </size>
         </property>
         <property name="frameShape">
-         <enum>QFrame::HLine</enum>
+         <enum>QFrame::NoFrame</enum>
         </property>
         <property name="text">
          <string/>

@@ -47,7 +47,7 @@ class PresetDlg;
 class LogDlg;
 class StyleHelper;
 
-class ViperWindow : public QWidget
+class ViperWindow : public QMainWindow
 {
     Q_OBJECT
     enum class Context;
@@ -63,6 +63,8 @@ public:
                                      QWidget *parent = nullptr);
 #endif
     ~ViperWindow();
+
+    void setupMenuBar();
 
     void LoadPresetFile(const QString&);
     void SavePresetFile(const QString&);
@@ -176,6 +178,8 @@ private:
     bool logdlg_enabled=true;
     bool lockapply = false;
     QString activeirs = "";
+    QAction* actionMasterPower = nullptr;
+    QAction* actionSpectrumToggle = nullptr;
 
 #ifndef VIPER_PLUGINMODE
     void InitializeSpectrum();

@@ -48,7 +48,6 @@ void StackedWidgetFadeInDecorator::setOpacity(qreal _opacity)
 void StackedWidgetFadeInDecorator::grabContainer()
 {
 	if (QStackedWidget* container = qobject_cast<QStackedWidget*>(parentWidget())) {
-        container->setStyleSheet(QString("QWidget#tabhostPage1,QWidget#tabhostPage2,QWidget#tabhostPage3,QWidget#tabhostPage4,QWidget#tabhostPage5,QWidget#tabhostPage6,QWidget#tabhostPage7{background-color: %1;}").arg(qApp->palette().window().color().lighter().name()));
         m_containerPixmap = grabWidget(container->currentWidget());
 	}
 }

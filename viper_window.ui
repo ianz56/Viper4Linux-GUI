@@ -1,25 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
  <class>ViperWindow</class>
- <widget class="QWidget" name="ViperWindow">
+ <widget class="QMainWindow" name="ViperWindow">
   <property name="geometry">
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>625</width>
-    <height>411</height>
+    <width>780</width>
+    <height>540</height>
    </rect>
   </property>
   <property name="minimumSize">
    <size>
-    <width>625</width>
-    <height>390</height>
-   </size>
-  </property>
-  <property name="maximumSize">
-   <size>
-    <width>1000</width>
-    <height>600</height>
+    <width>680</width>
+    <height>420</height>
    </size>
   </property>
   <property name="windowTitle">
@@ -29,14 +23,21 @@
    <iconset resource="v4l_frontend_resources.qrc">
     <normaloff>:/icons/viper-new.svg</normaloff>:/icons/viper-new.svg</iconset>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout">
-   <property name="topMargin">
-    <number>7</number>
-   </property>
-   <property name="bottomMargin">
-    <number>9</number>
-   </property>
-   <item>
+  <widget class="QWidget" name="centralWidget">
+   <layout class="QVBoxLayout" name="verticalLayout">
+    <property name="leftMargin">
+     <number>8</number>
+    </property>
+    <property name="topMargin">
+     <number>6</number>
+    </property>
+    <property name="rightMargin">
+     <number>8</number>
+    </property>
+    <property name="bottomMargin">
+     <number>8</number>
+    </property>
+    <item>
     <layout class="QVBoxLayout" name="host_layout">
      <property name="spacing">
       <number>5</number>
@@ -74,20 +75,14 @@
            <number>0</number>
           </property>
           <item>
-           <widget class="FlatTabWidget" name="tabbar" native="true"/>
-          </item>
-          <item>
-           <spacer name="horizontalSpacer_2">
-            <property name="orientation">
-             <enum>Qt::Horizontal</enum>
+           <widget class="FlatTabWidget" name="tabbar" native="true">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+              <horstretch>1</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
             </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>40</width>
-              <height>20</height>
-             </size>
-            </property>
-           </spacer>
+           </widget>
           </item>
           <item>
            <widget class="QPushButton" name="popupButton">
@@ -1273,7 +1268,14 @@
                <number>0</number>
               </property>
               <item>
-               <widget class="LiquidEqualizerWidget" name="eq_widget" native="true"/>
+               <widget class="LiquidEqualizerWidget" name="eq_widget" native="true">
+                <property name="sizePolicy">
+                 <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                  <horstretch>1</horstretch>
+                  <verstretch>1</verstretch>
+                 </sizepolicy>
+                </property>
+               </widget>
               </item>
               <item>
                <layout class="QVBoxLayout" name="eq_lay">
@@ -1651,108 +1653,118 @@
                  </layout>
                 </item>
                 <item>
-                 <widget class="QGroupBox" name="m_gain">
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                    <horstretch>0</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
-                  </property>
-                  <property name="minimumSize">
-                   <size>
-                    <width>144</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="title">
-                   <string>Manual Gain</string>
-                  </property>
-                  <property name="flat">
-                   <bool>false</bool>
-                  </property>
-                  <property name="checkable">
-                   <bool>true</bool>
-                  </property>
-                  <layout class="QVBoxLayout" name="verticalLayout_29">
-                   <property name="leftMargin">
-                    <number>6</number>
-                   </property>
-                   <property name="topMargin">
-                    <number>6</number>
-                   </property>
-                   <property name="rightMargin">
-                    <number>6</number>
-                   </property>
-                   <property name="bottomMargin">
-                    <number>6</number>
-                   </property>
-                   <item>
-                    <widget class="QAnimatedSlider" name="compgain">
-                     <property name="minimumSize">
-                      <size>
-                       <width>0</width>
-                       <height>14</height>
-                      </size>
+                 <layout class="QHBoxLayout" name="horizontalLayout_gain_width">
+                  <item>
+                   <widget class="QGroupBox" name="m_gain">
+                    <property name="sizePolicy">
+                     <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                      <horstretch>0</horstretch>
+                      <verstretch>0</verstretch>
+                     </sizepolicy>
+                    </property>
+                    <property name="minimumSize">
+                     <size>
+                      <width>144</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="title">
+                     <string>Manual Gain</string>
+                    </property>
+                    <property name="flat">
+                     <bool>false</bool>
                      </property>
-                     <property name="maximum">
-                      <number>100</number>
+                    <property name="checkable">
+                     <bool>true</bool>
+                    </property>
+                    <property name="checked">
+                     <bool>false</bool>
+                    </property>
+                    <layout class="QVBoxLayout" name="verticalLayout_29">
+                     <property name="leftMargin">
+                      <number>6</number>
                      </property>
-                     <property name="orientation">
-                      <enum>Qt::Horizontal</enum>
+                     <property name="topMargin">
+                      <number>6</number>
                      </property>
-                     <property name="tickPosition">
-                      <enum>QSlider::NoTicks</enum>
+                     <property name="rightMargin">
+                      <number>6</number>
                      </property>
-                    </widget>
-                   </item>
-                  </layout>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QGroupBox" name="m_width">
-                  <property name="title">
-                   <string>Manual Knee Width</string>
-                  </property>
-                  <property name="flat">
-                   <bool>false</bool>
-                  </property>
-                  <property name="checkable">
-                   <bool>true</bool>
-                  </property>
-                  <layout class="QVBoxLayout" name="verticalLayout_28">
-                   <property name="leftMargin">
-                    <number>6</number>
-                   </property>
-                   <property name="topMargin">
-                    <number>6</number>
-                   </property>
-                   <property name="rightMargin">
-                    <number>6</number>
-                   </property>
-                   <property name="bottomMargin">
-                    <number>6</number>
-                   </property>
-                   <item>
-                    <widget class="QAnimatedSlider" name="compwidth">
-                     <property name="minimumSize">
-                      <size>
-                       <width>0</width>
-                       <height>14</height>
-                      </size>
+                     <property name="bottomMargin">
+                      <number>6</number>
                      </property>
-                     <property name="maximum">
-                      <number>100</number>
+                     <item>
+                      <widget class="QAnimatedSlider" name="compgain">
+                       <property name="minimumSize">
+                        <size>
+                         <width>0</width>
+                         <height>14</height>
+                        </size>
+                       </property>
+                       <property name="maximum">
+                        <number>100</number>
+                       </property>
+                       <property name="orientation">
+                        <enum>Qt::Horizontal</enum>
+                       </property>
+                       <property name="tickPosition">
+                        <enum>QSlider::NoTicks</enum>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QGroupBox" name="m_width">
+                    <property name="title">
+                     <string>Manual Knee Width</string>
+                    </property>
+                    <property name="flat">
+                     <bool>false</bool>
+                    </property>
+                    <property name="checkable">
+                     <bool>true</bool>
+                    </property>
+                    <property name="checked">
+                     <bool>false</bool>
+                    </property>
+                    <layout class="QVBoxLayout" name="verticalLayout_28">
+                     <property name="leftMargin">
+                      <number>6</number>
                      </property>
-                     <property name="orientation">
-                      <enum>Qt::Horizontal</enum>
+                     <property name="topMargin">
+                      <number>6</number>
                      </property>
-                     <property name="tickPosition">
-                      <enum>QSlider::NoTicks</enum>
+                     <property name="rightMargin">
+                      <number>6</number>
                      </property>
-                    </widget>
-                   </item>
-                  </layout>
-                 </widget>
+                     <property name="bottomMargin">
+                      <number>6</number>
+                     </property>
+                     <item>
+                      <widget class="QAnimatedSlider" name="compwidth">
+                       <property name="minimumSize">
+                        <size>
+                         <width>0</width>
+                         <height>14</height>
+                        </size>
+                       </property>
+                       <property name="maximum">
+                        <number>100</number>
+                       </property>
+                       <property name="orientation">
+                        <enum>Qt::Horizontal</enum>
+                       </property>
+                       <property name="tickPosition">
+                        <enum>QSlider::NoTicks</enum>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
+                   </widget>
+                  </item>
+                 </layout>
                 </item>
                 <item>
                  <spacer name="verticalSpacer_13">
@@ -2907,8 +2919,7 @@
           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600; text-decoration: underline;&quot;&gt;Other&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Load and save the currently active config, reload viper and enable context help.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
          </property>
          <property name="styleSheet">
-          <string notr="true">::menu-indicator{ 
-	image: url(none.jpg);
+          <string notr="true">QPushButton::menu-indicator{ 
 	width: 0px;
 }</string>
          </property>
@@ -2989,7 +3000,19 @@
    </item>
   </layout>
  </widget>
- <layoutdefault spacing="6" margin="11"/>
+ <widget class="QMenuBar" name="menuBar">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>780</width>
+    <height>24</height>
+   </rect>
+  </property>
+ </widget>
+ <widget class="QStatusBar" name="statusBar"/>
+</widget>
+<layoutdefault spacing="6" margin="11"/>
  <customwidgets>
   <customwidget>
    <class>LiquidEqualizerWidget</class>

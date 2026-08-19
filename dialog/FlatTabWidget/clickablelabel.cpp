@@ -17,7 +17,9 @@
 
 ClickableLabel::ClickableLabel(QWidget* parent)
     : QLabel(parent) {
-
+    setCursor(Qt::PointingHandCursor);
+    setAlignment(Qt::AlignCenter);
+    setContentsMargins(8, 4, 8, 4);
 }
 
 ClickableLabel::~ClickableLabel() {}
@@ -29,7 +31,9 @@ void ClickableLabel::mousePressEvent(QMouseEvent* event) {
 
 void ClickableLabel::setColor(QColor color){
     mColor = color;
-    setStyleSheet(QString("color: %1;").arg(color.name()));
+    QPalette p = palette();
+    p.setColor(QPalette::WindowText, color);
+    setPalette(p);
 }
 
 QColor ClickableLabel::color() const

@@ -215,18 +215,15 @@ void PresetDlg::importAndroid(){
 #else
     AndroidImporterDlg* ia = new AndroidImporterDlg(m_mainwin->getACWrapper()->getPath(),this);
 #endif
-    QWidget* host = new QWidget(this);
-    host->setProperty("menu", false);
-    QVBoxLayout* hostLayout = new QVBoxLayout(host);
-    hostLayout->addWidget(ia);
-    host->hide();
-    WAF::Animation::sideSlideIn(host, WAF::BottomSide);
-
-    connect(ia,&AndroidImporterDlg::importFinished,this,[host,this](){
-        WAF::Animation::sideSlideOut(host, WAF::BottomSide);
+    ia->setAttribute(Qt::WA_DeleteOnClose);
+    connect(ia,&AndroidImporterDlg::importFinished,this,[this](){
         UpdateList();
         emit presetChanged();
     });
+    ia->setModal(true);
+    ia->show();
+    ia->raise();
+    ia->activateWindow();
 }
 void PresetDlg::exportAndroid(converter::configtype cmode){
     if(ui->files->selectedItems().length() == 0){

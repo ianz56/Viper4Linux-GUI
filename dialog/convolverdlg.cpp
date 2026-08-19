@@ -46,6 +46,8 @@ ConvolverDlg::ConvolverDlg(ViperWindow* mainwin,QWidget *parent) :
     connect(ui->favorites, SIGNAL(itemSelectionChanged()), this, SLOT(updateIR_Fav()));
     connect(ui->fileSelect, SIGNAL(clicked()), this, SLOT(selectFolder()));
 
+    connect(ui->closeA,&QPushButton::clicked,this,&ConvolverDlg::closeWindow);
+    connect(ui->closeB,&QPushButton::clicked,this,&ConvolverDlg::closeWindow);
     connect(ui->closeA,&QPushButton::clicked,this,&ConvolverDlg::closePressed);
     connect(ui->closeB,&QPushButton::clicked,this,&ConvolverDlg::closePressed);
 

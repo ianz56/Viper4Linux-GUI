@@ -1,4 +1,326 @@
+/* ==========================================================================
+   Viper4Linux-GUI Modern Adaptive Design System
+   Designed for modern Linux desktop environments (KDE Plasma, GNOME, etc.)
+   ========================================================================== */
+
+/* Base Window & Surface */
+QMainWindow, QDialog {
+    background-color: palette(window);
+}
+
+/* Modern Card Containers */
+QGroupBox {
+    font-weight: 600;
+    font-size: 13px;
+    background-color: rgba(128, 128, 128, 0.05);
+    border: 1px solid rgba(128, 128, 128, 0.22);
+    border-radius: 8px;
+    margin-top: 22px;
+    padding-top: 16px;
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-bottom: 12px;
+}
+
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: 12px;
+    padding: 0 4px;
+    background-color: transparent;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+/* Modern Square Indicators with Rounded Corners */
+QGroupBox::indicator, QCheckBox::indicator {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    margin-right: 4px;
+}
+
+QGroupBox::indicator:unchecked, QCheckBox::indicator:unchecked {
+    background-color: rgba(128, 128, 128, 0.15);
+    border: 1.5px solid rgba(128, 128, 128, 0.45);
+}
+
+QGroupBox::indicator:checked, QCheckBox::indicator:checked {
+    background-color: palette(highlight);
+    border: 1.5px solid palette(highlight);
+}
+
+QGroupBox::indicator:disabled, QCheckBox::indicator:disabled {
+    background-color: rgba(128, 128, 128, 0.1);
+    border: 1.5px solid rgba(128, 128, 128, 0.2);
+}
+
+/* Modern Radio Button Indicators */
+QRadioButton {
+    spacing: 8px;
+}
+
+QRadioButton::indicator {
+    width: 16px;
+    height: 16px;
+    border-radius: 8px;
+}
+
+QRadioButton::indicator:unchecked {
+    background-color: rgba(128, 128, 128, 0.15);
+    border: 2px solid rgba(128, 128, 128, 0.55);
+}
+
+QRadioButton::indicator:unchecked:hover {
+    border-color: palette(highlight);
+    background-color: rgba(128, 128, 128, 0.25);
+}
+
+QRadioButton::indicator:checked {
+    border: 2px solid palette(highlight);
+    background: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5, stop:0 palette(highlight), stop:0.55 palette(highlight), stop:0.65 transparent, stop:1 transparent);
+}
+
+QRadioButton::indicator:checked:hover {
+    border-color: palette(highlight);
+}
+
+QRadioButton::indicator:disabled {
+    background-color: rgba(128, 128, 128, 0.1);
+    border: 1.5px solid rgba(128, 128, 128, 0.2);
+}
+
+/* Modern Symmetrical Sliders */
+QSlider:horizontal {
+    min-height: 24px;
+}
+
+QSlider::groove:horizontal {
+    height: 6px;
+    background: rgba(128, 128, 128, 0.25);
+    border-radius: 3px;
+}
+
+QSlider::sub-page:horizontal {
+    background: palette(highlight);
+    border-radius: 3px;
+}
+
+QSlider::sub-page:horizontal:disabled {
+    background: rgba(128, 128, 128, 0.2);
+}
+
+QSlider::handle:horizontal {
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    margin-bottom: -5px;
+    border-radius: 8px;
+    background: palette(window);
+    border: 2px solid palette(highlight);
+}
+
+QSlider::handle:horizontal:hover {
+    background: palette(highlight);
+    border: 2px solid palette(highlight);
+}
+
+QSlider::handle:horizontal:pressed {
+    background: palette(highlight);
+    border: 2px solid palette(highlight);
+}
+
+QSlider::handle:horizontal:disabled {
+    background: rgba(128, 128, 128, 0.4);
+    border: 2px solid rgba(128, 128, 128, 0.4);
+}
+
+/* Modern Interactive Buttons */
+QPushButton {
+    padding: 6px 14px;
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    border-radius: 6px;
+    font-weight: 500;
+    background-color: rgba(128, 128, 128, 0.08);
+}
+
+QPushButton:hover {
+    background-color: rgba(128, 128, 128, 0.16);
+    border-color: rgba(128, 128, 128, 0.4);
+}
+
+QPushButton:pressed {
+    background-color: rgba(128, 128, 128, 0.24);
+}
+
+QPushButton:disabled {
+    opacity: 0.45;
+}
+
+/* Primary Action Button (Apply) */
+QPushButton#apply {
+    background-color: palette(highlight);
+    color: palette(highlighted-text);
+    border: 1px solid palette(highlight);
+    font-weight: bold;
+    font-size: 13px;
+    padding: 7px 22px;
+    border-radius: 6px;
+}
+
+QPushButton#apply:hover {
+    opacity: 0.92;
+}
+
+/* Master Power Switch */
+QPushButton#disableFX {
+    font-weight: bold;
+    padding: 6px 16px;
+    border-radius: 6px;
+}
+
+QPushButton#disableFX:checked {
+    background-color: rgba(235, 77, 75, 0.12);
+    border: 1.5px solid #eb4d4b;
+    color: #eb4d4b;
+}
+
+QPushButton#disableFX:!checked {
+    background-color: rgba(46, 204, 113, 0.12);
+    border: 1.5px solid #2ecc71;
+    color: #2ecc71;
+}
+
+/* Modern Input Controls */
+QComboBox, QSpinBox, QDoubleSpinBox, QLineEdit {
+    padding: 5px 10px;
+    border: 1px solid rgba(128, 128, 128, 0.3);
+    border-radius: 6px;
+    background-color: rgba(128, 128, 128, 0.08);
+    selection-background-color: palette(highlight);
+}
+
+QComboBox {
+    padding-right: 28px;
+    min-height: 22px;
+}
+
+QComboBox:hover, QSpinBox:hover, QDoubleSpinBox:hover, QLineEdit:hover {
+    border-color: rgba(128, 128, 128, 0.55);
+    background-color: rgba(128, 128, 128, 0.12);
+}
+
+QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus, QLineEdit:focus {
+    border: 1.5px solid palette(highlight);
+}
+
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 24px;
+    border-left: 1px solid rgba(128, 128, 128, 0.25);
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+    background-color: rgba(128, 128, 128, 0.08);
+}
+
+QComboBox::drop-down:hover {
+    background-color: rgba(128, 128, 128, 0.2);
+}
+
+QComboBox::down-arrow {
+    image: url(:/icons/arrow-down.svg);
+    width: 11px;
+    height: 11px;
+}
+
+QComboBox QAbstractItemView {
+    border: 1px solid rgba(128, 128, 128, 0.3);
+    border-radius: 6px;
+    background-color: palette(window);
+    selection-background-color: palette(highlight);
+    selection-color: palette(highlighted-text);
+    padding: 4px;
+    outline: 0;
+}
+
+QSpinBox::up-button, QSpinBox::down-button,
+QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {
+    width: 18px;
+    border: none;
+    background: rgba(128, 128, 128, 0.06);
+}
+
+QSpinBox::up-button:hover, QSpinBox::down-button:hover,
+QDoubleSpinBox::up-button:hover, QDoubleSpinBox::down-button:hover {
+    background-color: rgba(128, 128, 128, 0.18);
+}
+
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {
+    image: url(:/icons/arrow-up.svg);
+    width: 9px;
+    height: 9px;
+}
+
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {
+    image: url(:/icons/arrow-down.svg);
+    width: 9px;
+    height: 9px;
+}
+
+/* Smooth Rounded Scrollbars */
+QScrollBar:vertical {
+    width: 8px;
+    background: transparent;
+    border-radius: 4px;
+    margin: 0;
+}
+
+QScrollBar::handle:vertical {
+    background: rgba(128, 128, 128, 0.35);
+    border-radius: 4px;
+    min-height: 24px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: rgba(128, 128, 128, 0.65);
+}
+
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical,
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+    height: 0px;
+    background: transparent;
+}
+
+/* Subtle Frame Dividers */
 QFrame[frameShape="4"],
-QFrame[frameShape="5"]{
-    color: lightgray;
+QFrame[frameShape="5"] {
+    opacity: 0.25;
+}
+
+/* Modern Settings Sidebar */
+QTreeWidget#selector {
+    background-color: rgba(128, 128, 128, 0.05);
+    border: 1px solid rgba(128, 128, 128, 0.18);
+    border-radius: 8px;
+    padding: 6px;
+    outline: 0;
+}
+
+QTreeWidget#selector::item {
+    height: 32px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin: 2px 2px;
+    font-weight: 500;
+}
+
+QTreeWidget#selector::item:hover {
+    background-color: rgba(128, 128, 128, 0.12);
+}
+
+QTreeWidget#selector::item:selected {
+    background-color: palette(highlight);
+    color: palette(highlighted-text);
+    font-weight: bold;
 }

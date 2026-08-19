@@ -50,7 +50,8 @@ SettingsDlg::SettingsDlg(ViperWindow* mainwin,QWidget *parent) :
     }
 
 #else
-    ui->themeSelect->addItem("Phantom");
+    ui->themeSelect->addItem(tr("System Default"), "default");
+    ui->themeSelect->addItem("Phantom", "Phantom");
     QString autostart_path = AutostartManager::getAutostartPath("viper-gui.desktop");
 #endif
 
@@ -95,7 +96,7 @@ SettingsDlg::SettingsDlg(ViperWindow* mainwin,QWidget *parent) :
     /*
      * Prepare all combooxes
      */
-    ui->paletteSelect->addItem(tr("Default"),"default");
+    ui->paletteSelect->addItem(tr("System Default"),"default");
     ui->paletteSelect->addItem(tr("Black"),"black");
     ui->paletteSelect->addItem(tr("Blue"),"blue");
     ui->paletteSelect->addItem(tr("Dark Blue"),"darkblue");
@@ -120,7 +121,7 @@ SettingsDlg::SettingsDlg(ViperWindow* mainwin,QWidget *parent) :
 #endif
 
     for ( const auto& i : QStyleFactory::keys() )
-        ui->themeSelect->addItem(i);
+        ui->themeSelect->addItem(i, i);
 
     /*
      * Refresh all input fields
@@ -199,10 +200,13 @@ SettingsDlg::SettingsDlg(ViperWindow* mainwin,QWidget *parent) :
      * Connect all signals for Interface
      */
 
-    connect(ui->themeSelect, static_cast<void (QComboBox::*)(const QString&)>(&QComboBox::currentIndexChanged),
-            this, [this](const QString&){
-        if(lockslot)return;
-        appconf->setTheme(ui->themeSelect->itemText(ui->themeSelect->currentIndex()).toUtf8().constData());
+    connect(ui->themeSelect, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
+            this, [this](int index){
+        if(lockslot || index < 0) return;
+        QString val = ui->themeSelect->itemData(index).toString();
+        if(val.isEmpty() && ui->themeSelect->itemText(index) != tr("System Default"))
+            val = ui->themeSelect->itemText(index);
+        appconf->setTheme(val);
     });
 #ifndef VIPER_PLUGINMODE
     connect(ui->paletteSelect,static_cast<void (QComboBox::*)(const QString&)>(&QComboBox::currentIndexChanged),this,[this]{
@@ -320,6 +324,7 @@ SettingsDlg::SettingsDlg(ViperWindow* mainwin,QWidget *parent) :
      * Connect all signals for Global
      */
     connect(ui->close, &QPushButton::clicked, this, &SettingsDlg::closeClicked);
+    connect(ui->close, &QPushButton::clicked, this, &QDialog::accept);
     connect(ui->github, &QPushButton::clicked, this, []{
         QDesktopServices::openUrl(QUrl("https://github.com/Audio4Linux/Viper4Linux-GUI"));
     });
@@ -442,13 +447,13 @@ void SettingsDlg::refreshAll(){
     ui->irspath->setText(appconf->getIrsPath());
 
     QString qvT(appconf->getTheme());
-    int indexT = ui->themeSelect->findText(qvT);
+    int indexT = ui->themeSelect->findData(qvT);
+    if(indexT == -1)
+        indexT = ui->themeSelect->findText(qvT);
     if ( indexT != -1 ) {
         ui->themeSelect->setCurrentIndex(indexT);
     }else{
-        int index_fallback = ui->themeSelect->findText("Fusion");
-        if ( index_fallback != -1 )
-            ui->themeSelect->setCurrentIndex(index_fallback);
+        ui->themeSelect->setCurrentIndex(0);
     }
 
 #ifndef VIPER_PLUGINMODE

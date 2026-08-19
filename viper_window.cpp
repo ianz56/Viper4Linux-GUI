@@ -36,6 +36,8 @@
 
 #include <QTimer>
 #include <QMenu>
+#include <QMenuBar>
+#include <QStatusBar>
 #include <QMessageBox>
 #include <QFileDialog>
 #include <QWhatsThis>
@@ -49,16 +51,17 @@
 #include <sstream>
 #include <fstream>
 
+#include "dialog/androidimporterdlg.h"
 #include <dialog/qmessageoverlay.h>
 
 
 using namespace std;
 #ifdef VIPER_PLUGINMODE
 ViperWindow::ViperWindow(QString working_dir, QWidget *parent) :
-    QWidget(parent),
+    QMainWindow(parent),
     #else
 ViperWindow::ViperWindow(QString exepath, bool statupInTray, bool allowMultipleInst, QWidget *parent) :
-    QWidget(parent),
+    QMainWindow(parent),
     #endif
     ui(new Ui::ViperWindow)
 {
@@ -186,17 +189,12 @@ ViperWindow::ViperWindow(QString exepath, bool statupInTray, bool allowMultipleI
             return;
         }
 
-        StatusDialog* sd = new StatusDialog(m_dbus);
-        QWidget* host = new QWidget(this);
-        host->setProperty("menu", false);
-        QVBoxLayout* hostLayout = new QVBoxLayout(host);
-        hostLayout->addWidget(sd);
-        host->hide();
-        host->setAutoFillBackground(true);
-        connect(sd,&StatusDialog::closePressed,this,[host](){
-            WAF::Animation::sideSlideOut(host, WAF::BottomSide);
-        });
-        WAF::Animation::sideSlideIn(host, WAF::BottomSide);
+        StatusDialog* sd = new StatusDialog(m_dbus, this);
+        sd->setAttribute(Qt::WA_DeleteOnClose);
+        sd->setModal(true);
+        sd->show();
+        sd->raise();
+        sd->activateWindow();
     });
 #endif
 
@@ -208,6 +206,8 @@ ViperWindow::ViperWindow(QString exepath, bool statupInTray, bool allowMultipleI
     menu->addAction(tr("Context help"), this,[](){QWhatsThis::enterWhatsThisMode();});
 
     ui->toolButton->setMenu(menu);
+
+    setupMenuBar();
 
     m_stylehelper->SetStyle();
     ui->eq_widget->setAccentColor(palette().highlight().color());
@@ -231,8 +231,6 @@ ViperWindow::ViperWindow(QString exepath, bool statupInTray, bool allowMultipleI
         ui->toolButton->setMaximumSize(ui->set->width(),
                                        ui->set->height());
 
-        ui->frame->setStyleSheet(QString("QFrame#frame{background-color: %1;}").arg(this->palette().window().color().lighter().name()));
-        ui->tabhost->setStyleSheet(QString("QWidget#tabhostPage1,QWidget#tabhostPage2,QWidget#tabhostPage3,QWidget#tabhostPage4,QWidget#tabhostPage5,QWidget#tabhostPage6,QWidget#tabhostPage7{background-color: %1;}").arg(this->palette().window().color().lighter().name()));
         ui->tabbar->redrawTabBar();
 #ifndef VIPER_PLUGINMODE
         RestartSpectrum();
@@ -266,7 +264,7 @@ ViperWindow::ViperWindow(QString exepath, bool statupInTray, bool allowMultipleI
         });
 #endif
 
-    ui->tabbar->setAnimatePageChange(true);
+    ui->tabbar->setAnimatePageChange(false);
     ui->tabbar->setCustomStackWidget(ui->tabhost);
     ui->tabbar->setDetachCustomStackedWidget(true);
     ui->tabbar->addPage(tr("Bass/Clarity"));
@@ -276,8 +274,6 @@ ViperWindow::ViperWindow(QString exepath, bool statupInTray, bool allowMultipleI
     ui->tabbar->addPage(tr("Compressor"));
     ui->tabbar->addPage(tr("Volume"));
     ui->tabbar->addPage(tr("Miscellaneous"));
-    ui->frame->setStyleSheet(QString("QFrame#frame{background-color: %1;}").arg(this->palette().window().color().lighter().name()));
-    ui->tabhost->setStyleSheet(QString("QWidget#tabhostPage1,QWidget#tabhostPage2,QWidget#tabhostPage3,QWidget#tabhostPage4,QWidget#tabhostPage5,QWidget#tabhostPage6,QWidget#tabhostPage7{background-color: %1;}").arg(this->palette().window().color().lighter().name()));
     ui->tabbar->redrawTabBar();
 
     /* Make sure the QToolButton looks the same as the QPushButton */
@@ -387,17 +383,14 @@ void ViperWindow::InitializeSpectrum(){
     else if(refresh > 500) refresh = 500;
     m_audioengine->setNotifyIntervalMs(refresh);
 
-    analysisLayout.reset(new QFrame());
+    analysisLayout.reset(new QFrame(ui->centralWidget));
     analysisLayout->setObjectName("analysisLayout_spectrum");
     analysisLayout->setFrameShape(QFrame::Shape::StyledPanel);
     analysisLayout->setLayout(new QHBoxLayout);
     analysisLayout->layout()->setMargin(0);
     analysisLayout->layout()->addWidget(m_spectrograph);
 
-
-    auto buttonbox = ui->host_layout->takeAt(ui->host_layout->count() - 1);
-    layout()->addWidget(analysisLayout.data());
-    layout()->addItem(buttonbox);
+    ui->host_layout->insertWidget(ui->host_layout->count() - 1, analysisLayout.data());
     analysisLayout.take();
 
     SetSpectrumVisibility(false);
@@ -852,58 +845,26 @@ QMenu* ViperWindow::buildDefaultActions()
 }
 #endif
 
-//---Dialogs/Buttons
 void ViperWindow::DialogHandler(){
     if(sender() == ui->conv_select){
-        QWidget* host = new QWidget(this);
-        host->setProperty("menu", false);
-        QVBoxLayout* hostLayout = new QVBoxLayout(host);
-        hostLayout->addWidget(conv_dlg);
-        host->hide();
-        host->setAutoFillBackground(true);
-        connect(conv_dlg,&ConvolverDlg::closePressed,this,[host](){
-            WAF::Animation::sideSlideOut(host, WAF::BottomSide);
-        });
-
-        WAF::Animation::sideSlideIn(host, WAF::BottomSide);    }
+        conv_dlg->setModal(true);
+        conv_dlg->show();
+        conv_dlg->raise();
+        conv_dlg->activateWindow();
+    }
     else if(sender() == ui->set){
-        QFrame* host = new QFrame(this);
-        host->setProperty("menu", false);
-        QVBoxLayout* hostLayout = new QVBoxLayout(host);
-        hostLayout->addWidget(settings_dlg);
-        host->hide();
-        host->setAutoFillBackground(true);
         settings_dlg->updateInputSinks();
-
-        connect(settings_dlg,&SettingsDlg::closeClicked,this,[host](){
-            host->update();
-            host->repaint();
-            WAF::Animation::sideSlideOut(host, WAF::BottomSide);
-        });
-
-        WAF::Animation::sideSlideIn(host, WAF::BottomSide);
+        settings_dlg->setModal(true);
+        settings_dlg->show();
+        settings_dlg->raise();
+        settings_dlg->activateWindow();
     }
     else if(sender() == ui->cpreset){
-        if(preset_dlg->isVisible()){
-            //Hacky workaround to reliably raise the window on all distros
-            Qt::WindowFlags eFlags = preset_dlg->windowFlags();
-            eFlags |= Qt::WindowStaysOnTopHint;
-            preset_dlg->setWindowFlags(eFlags);
-            preset_dlg->show();
-            eFlags &= ~Qt::WindowStaysOnTopHint;
-            preset_dlg->setWindowFlags(eFlags);
-            preset_dlg->showNormal();
-            preset_dlg->setWindowState( (windowState() & ~Qt::WindowMinimized) | Qt::WindowActive);
-            preset_dlg->raise();
-            preset_dlg->activateWindow();
-            return;
-        }
-
-        preset_dlg->move(x() + (width() - preset_dlg->width()) / 2,
-                         y() + (height() - preset_dlg->height()) / 2);
-
+        preset_dlg->UpdateList();
         preset_dlg->setModal(true);
         preset_dlg->show();
+        preset_dlg->raise();
+        preset_dlg->activateWindow();
     }
 }
 void ViperWindow::OpenLog(){
@@ -925,6 +886,8 @@ void ViperWindow::DisableFX(){
 #ifndef VIPER_PLUGINMODE
     tray_disableAction->setChecked(ui->disableFX->isChecked());
 #endif
+    if(actionMasterPower)
+        actionMasterPower->setChecked(!ui->disableFX->isChecked());
     //Apply instantly
     if(!lockapply)ApplyConfig();
 }
@@ -1026,6 +989,8 @@ void ViperWindow::LoadConfig(Context ctx){
     tray_disableAction->setChecked(!conf->getBool("fx_enable"));
 #endif
     ui->disableFX->setChecked(!conf->getBool("fx_enable"));
+    if(actionMasterPower)
+        actionMasterPower->setChecked(conf->getBool("fx_enable"));
     ui->tubesim->setChecked(conf->getBool("tube_enable"));
     ui->colm->setChecked(conf->getBool("colm_enable"));
     ui->colmwide->setValueA(conf->getInt("colm_widening"));
@@ -1568,4 +1533,129 @@ void ViperWindow::ConnectActions(){
     connect(ui->vbmode,         SIGNAL(currentIndexChanged(int)),   this,   SLOT(OnRelease()));
     connect(ui->vcmode,         SIGNAL(currentIndexChanged(int)),   this,   SLOT(OnRelease()));
     connect(ui->colmpreset,     SIGNAL(currentIndexChanged(int)),   this,   SLOT(ColmPresetSelectionUpdated()));
+}
+
+void ViperWindow::setupMenuBar()
+{
+    QMenuBar *mBar = menuBar();
+    if(!mBar) {
+        mBar = new QMenuBar(this);
+        setMenuBar(mBar);
+    }
+    mBar->clear();
+
+    // 1. File Menu
+    QMenu *fileMenu = mBar->addMenu(tr("&File"));
+    fileMenu->addAction(QIcon::fromTheme("document-open", QIcon(":/icons/menu.svg")), tr("&Open Configuration..."), this, &ViperWindow::LoadExternalFile, QKeySequence::Open);
+    fileMenu->addAction(QIcon::fromTheme("document-save", QIcon(":/icons/menu.svg")), tr("&Save Configuration..."), this, &ViperWindow::SaveExternalFile, QKeySequence::Save);
+    fileMenu->addSeparator();
+
+    fileMenu->addAction(QIcon::fromTheme("media-playlist-shuffle", QIcon(":/icons/queue.svg")), tr("&Preset Manager..."), this, [this](){
+        preset_dlg->UpdateList();
+        preset_dlg->show();
+    }, QKeySequence(Qt::CTRL + Qt::Key_P));
+
+#ifndef VIPER_PLUGINMODE
+    fileMenu->addAction(tr("&Import Android FX Preset..."), this, [this](){
+        AndroidImporterDlg dlg(m_appwrapper->getPath(), this);
+        dlg.exec();
+    });
+#endif
+    fileMenu->addSeparator();
+    fileMenu->addAction(QIcon::fromTheme("application-exit"), tr("&Quit"), this, &QWidget::close, QKeySequence::Quit);
+
+    // 2. Effects Menu
+    QMenu *effectsMenu = mBar->addMenu(tr("&Effects"));
+    actionMasterPower = effectsMenu->addAction(tr("&Master Power (Enable FX)"));
+    actionMasterPower->setCheckable(true);
+    actionMasterPower->setChecked(!ui->disableFX->isChecked());
+    actionMasterPower->setShortcut(QKeySequence(Qt::CTRL + Qt::Key_M));
+    connect(actionMasterPower, &QAction::toggled, this, [this](bool enabled){
+        if(ui->disableFX->isChecked() == enabled) {
+            ui->disableFX->setChecked(!enabled);
+            DisableFX();
+        }
+    });
+
+    effectsMenu->addSeparator();
+    effectsMenu->addAction(QIcon::fromTheme("edit-undo", QIcon(":/icons/edit-undo.svg")), tr("&Reset All Effects to Default"), this, &ViperWindow::Reset);
+    effectsMenu->addAction(QIcon::fromTheme("audio-card", QIcon(":/icons/viper-new.svg")), tr("&Convolver (Impulse Response)..."), this, [this](){
+        conv_dlg->show();
+    }, QKeySequence(Qt::CTRL + Qt::Key_I));
+
+#ifndef VIPER_PLUGINMODE
+    actionSpectrumToggle = effectsMenu->addAction(tr("Spectrum &Analyser"));
+    actionSpectrumToggle->setCheckable(true);
+    actionSpectrumToggle->setChecked(m_appwrapper->getSpetrumEnable());
+    actionSpectrumToggle->setShortcut(QKeySequence(Qt::CTRL + Qt::SHIFT + Qt::Key_S));
+    connect(actionSpectrumToggle, &QAction::toggled, this, [this](bool enabled){
+        m_appwrapper->setSpectrumEnable(enabled);
+        ToggleSpectrum(enabled, true);
+    });
+#endif
+
+    QMenu *tabsSubMenu = effectsMenu->addMenu(tr("&Switch Tab"));
+    const QStringList tabNames = {
+        tr("1. Bass & Clarity"),
+        tr("2. Dynamic System"),
+        tr("3. Surround & Spatial"),
+        tr("4. Liquid Equalizer"),
+        tr("5. FET Compressor"),
+        tr("6. Volume & Limiter"),
+        tr("7. Convolver & Misc")
+    };
+    for (int i = 0; i < tabNames.size(); ++i) {
+        tabsSubMenu->addAction(tabNames[i], this, [this, i](){
+            ui->tabbar->setCurrentTab(i);
+        }, QKeySequence(Qt::ALT + (Qt::Key_1 + i)));
+    }
+
+    // 3. Tools Menu
+    QMenu *toolsMenu = mBar->addMenu(tr("&Tools"));
+    toolsMenu->addAction(QIcon::fromTheme("preferences-system", QIcon(":/icons/settings.svg")), tr("&Settings / Preferences..."), this, [this](){
+        settings_dlg->refreshAll();
+        settings_dlg->show();
+    }, QKeySequence::Preferences);
+
+#ifndef VIPER_PLUGINMODE
+    toolsMenu->addAction(tr("&Driver & Audio Engine Status..."), this, [this](){
+        if(!GstRegistryHelper::HasDBusSupport()){
+            OverlayMsgProxy* msg = new OverlayMsgProxy(this);
+            msg->openError(tr("Unavailable"),
+                           tr("Viper4Linux Legacy does not support this feature.\n"
+                              "Please upgrade to a later version of Viper4Linux\n"
+                              "to access this dialog (Audio4Linux version)."),
+                           tr("Go back"));
+            return;
+        }
+
+        if(!m_dbus->isValid()){
+            ShowDBusError();
+            return;
+        }
+
+        StatusDialog* sd = new StatusDialog(m_dbus, this);
+        sd->setAttribute(Qt::WA_DeleteOnClose);
+        sd->setModal(true);
+        sd->show();
+        sd->raise();
+        sd->activateWindow();
+    });
+
+    toolsMenu->addAction(QIcon::fromTheme("text-x-generic"), tr("&View Logs..."), this, &ViperWindow::OpenLog, QKeySequence(Qt::CTRL + Qt::Key_L));
+    toolsMenu->addSeparator();
+    toolsMenu->addAction(QIcon::fromTheme("system-reboot", QIcon(":/icons/edit-undo.svg")), tr("&Restart Viper Audio Engine"), this, &ViperWindow::Restart, QKeySequence(Qt::CTRL + Qt::Key_R));
+#endif
+
+    // 4. Help Menu
+    QMenu *helpMenu = mBar->addMenu(tr("&Help"));
+    helpMenu->addAction(QIcon::fromTheme("help-contents"), tr("Context &Help"), this, [](){ QWhatsThis::enterWhatsThisMode(); }, QKeySequence(Qt::SHIFT + Qt::Key_F1));
+    helpMenu->addSeparator();
+    helpMenu->addAction(QIcon::fromTheme("help-about", QIcon(":/icons/viper-new.svg")), tr("&About Viper4Linux-GUI"), this, [this](){
+        QMessageBox::about(this, tr("About Viper4Linux-GUI"),
+            tr("<h3>Viper4Linux GUI</h3>"
+               "<p>Modern Audio Enhancement Control Interface for Linux.</p>"
+               "<p>Licensed under GNU General Public License v3.</p>"));
+    });
+    helpMenu->addAction(tr("About &Qt"), qApp, &QApplication::aboutQt);
 }

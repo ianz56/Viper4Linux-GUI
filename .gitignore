@@ -1,1 +1,15 @@
 *.pro.user
+*.pro.user.*
+.qmake.stash
+target_wrapper.sh
+build/
+*.o
+*.a
+*.so
+moc_*
+ui_*
+qrc_*
+Makefile*
+v4l_tests
+
+

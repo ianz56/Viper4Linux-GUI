@@ -70,11 +70,6 @@ protected:
 private:
     QVariantAnimation* anim[BANDS_NUM];
 
-    QPainter mGridLines;
-    QPainter mControlBarText;
-    QPainter mFrequencyResponseBg;
-    QPainter mFrequencyResponseHighlight;
-    QPainter mControlBarKnob;
     biquad   biquads[BANDS_NUM] = {};
     float    mLevels[BANDS_NUM] = {};
     float    mRealLevels[BANDS_NUM] = {};

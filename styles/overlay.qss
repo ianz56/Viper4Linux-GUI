@@ -1,59 +1,36 @@
 QPushButton{
-	border-style: solid;
-	border-top-color: transparent;
-	border-right-color: transparent;
-	border-left-color: transparent;
-	border-bottom-color: transparent;
-	border-width: 1px;
-	border-style: solid;
-	color: #a9b7c6;
-    padding: 4 12 4 12;
-	background-color: #000000;
+	border: 1px solid rgba(255, 255, 255, 0.2);
+	border-radius: 4px;
+	color: #ffffff;
+	padding: 6px 16px;
+	background-color: rgba(30, 30, 30, 0.7);
+	font-weight: 500;
 }
 QPushButton::default{
-        border-style: solid;
-        border-top-color: transparent;
-        border-right-color: transparent;
-        border-left-color: transparent;
-        border-bottom-color: #e67e22;
-        border-width: 1px;
-        color: #a9b7c6;
-        padding: 2px;
-        background-color: #000000;
+	border: 1px solid #e67e22;
+	border-radius: 4px;
+	color: #ffffff;
+	padding: 6px 16px;
+	background-color: rgba(30, 30, 30, 0.7);
 }
 QPushButton:hover{
-	border-style: solid;
-	border-top-color: transparent;
-	border-right-color: transparent;
-	border-left-color: transparent;
-	border-bottom-color: #e67e22;
-	border-bottom-width: 1px;
-	border-style: solid;
-	color: #FFFFFF;
-        padding-bottom: 2px;
-	background-color: #000000;
+	border: 1px solid #e67e22;
+	border-radius: 4px;
+	color: #ffffff;
+	padding: 6px 16px;
+	background-color: rgba(230, 126, 34, 0.25);
 }
 QPushButton:pressed{
-	border-style: solid;
-	border-top-color: transparent;
-	border-right-color: transparent;
-	border-left-color: transparent;
-	border-bottom-color: #e67e22;
-	border-bottom-width: 2px;
-	border-style: solid;
-	color: #e67e22;
-        padding-bottom: 1px;
-	background-color: #000000;
+	border: 1px solid #e67e22;
+	border-radius: 4px;
+	color: #ffffff;
+	padding: 6px 16px;
+	background-color: #e67e22;
 }
 QPushButton:disabled{
-	border-style: solid;
-	border-top-color: transparent;
-	border-right-color: transparent;
-	border-left-color: transparent;
-	border-bottom-color: transparent;
-	border-bottom-width: 2px;
-	border-style: solid;
-	color: #808086;
-        padding-bottom: 1px;
-	background-color: #000000;
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	border-radius: 4px;
+	color: rgba(255, 255, 255, 0.4);
+	padding: 6px 16px;
+	background-color: transparent;
 }

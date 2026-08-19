@@ -22,12 +22,21 @@ void OverlayMsgProxy::openNormal(QString title, QString desc, QString color){
     openBase(title,desc,"",tr("Close"),color);
 }
 void OverlayMsgProxy::openBase(QString title, QString desc, QString icon, QString close, QString color){
+    if (lightBox->layout()) {
+        QLayoutItem* item;
+        while ((item = lightBox->layout()->takeAt(0)) != nullptr) {
+            if (item->widget()) delete item->widget();
+            delete item;
+        }
+        delete lightBox->layout();
+    }
+
     QLabel* lbTitle = new QLabel(title);
-    lbTitle->setStyleSheet("font-size: 24px; font-weight: bold; color: white");
+    lbTitle->setStyleSheet("font-size: 22px; font-weight: bold; color: white;");
     QLabel* lbIcon = new QLabel;
-    lbIcon->setPixmap(QPixmap(icon));
+    if (!icon.isEmpty()) lbIcon->setPixmap(QPixmap(icon));
     QLabel* lbDescription = new QLabel(desc);
-    lbDescription->setStyleSheet("color: white");
+    lbDescription->setStyleSheet("font-size: 13px; color: #e0e0e0;");
     lbDescription->setWordWrap(true);
     QPushButton* lbClose = new QPushButton(close);
 
@@ -35,17 +44,21 @@ void OverlayMsgProxy::openBase(QString title, QString desc, QString icon, QStrin
     lbLayout->setRowStretch(0, 1);
     lbLayout->setColumnStretch(0, 1);
     lbLayout->addWidget(lbTitle, 1, 1);
-    lbLayout->addWidget(lbTitle, 1, 1);
     lbLayout->addWidget(lbIcon, 1, 2, Qt::AlignRight);
     lbLayout->setColumnStretch(3, 1);
     lbLayout->addWidget(lbDescription, 2, 1, 1, 2);
     lbLayout->addWidget(lbClose, 3, 2);
     lbLayout->setRowStretch(4, 1);
 
+    QString btnStyle = "QPushButton { background-color: " + color + "; color: white; border-radius: 4px; padding: 8px 20px; font-weight: bold; font-size: 13px; } QPushButton:hover { opacity: 0.9; }";
     QFile f(":/overlay.qss");
-    f.open(QFile::ReadOnly | QFile::Text);
-    QTextStream ts(&f);
-    lbClose->setStyleSheet(ts.readAll().replace("#e67e22",color));
+    if(f.open(QFile::ReadOnly | QFile::Text)) {
+        QTextStream ts(&f);
+        QString s = ts.readAll();
+        if(!s.isEmpty())
+            btnStyle = s.replace("#e67e22", color);
+    }
+    lbClose->setStyleSheet(btnStyle);
 
     QGraphicsOpacityEffect *eff = new QGraphicsOpacityEffect();
     lightBox->setGraphicsEffect(eff);

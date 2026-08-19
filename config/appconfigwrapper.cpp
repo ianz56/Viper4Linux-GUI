@@ -65,7 +65,12 @@ void AppConfigWrapper::setColorpalette(const QString& s){
     saveAppConfig();
 }
 QString AppConfigWrapper::getColorpalette(){
-    return appconf->getString("theme.palette");
+    QString palette = appconf->getString("theme.palette");
+    if(palette.isEmpty()){
+        palette = "default";
+        appconf->setValue("theme.palette", palette);
+    }
+    return palette;
 }
 void AppConfigWrapper::setCustompalette(const QString& s){
     appconf->setValue("theme.palette.custom",QVariant(s));
@@ -136,9 +141,8 @@ void AppConfigWrapper::setTheme(const QString& thm){
 QString AppConfigWrapper::getTheme(){
     QString name = appconf->getString("theme.name");
     if(name.isEmpty()){
-        name = "Fusion";
+        name = "default";
         appconf->setValue("theme.name",name);
-        emit styleChanged();
     }
     return name;
 }
